@@ -1,7 +1,12 @@
 interface ICategory {
   categoryId?: string;
   categoryName?: string;
-  subCategories?: ICategory[];
+  parentCategoryId?: string;
 }
 
-export { ICategory };
+interface ICategoryCreateRequest {
+  categoryName: string;
+  parentCategoryId?: string;
+}
+
+export { ICategory, ICategoryCreateRequest };

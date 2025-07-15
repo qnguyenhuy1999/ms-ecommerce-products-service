@@ -9,4 +9,22 @@ const getCategories = async (req: Request, res: Response<IResponseService<ICateg
   res.status(data.status).json(data);
 };
 
-export { getCategories };
+const getCategoryDetail = async (req: Request, res: Response<IResponseService<ICategory | null>>) => {
+  const data = await categoryService.getCategoryDetail(req);
+
+  res.status(data.status).json(data);
+};
+
+const createCategory = async (req: Request, res: Response<IResponseService<ICategory | null>>) => {
+  const data = await categoryService.createCategory(req);
+
+  res.status(data.status).json(data);
+};
+
+const deleteCategory = async (req: Request, res: Response<IResponseService<null>>) => {
+  const data = await categoryService.deleteCategory(req);
+
+  res.status(data.status).json(data);
+};
+
+export { createCategory, deleteCategory, getCategories, getCategoryDetail };

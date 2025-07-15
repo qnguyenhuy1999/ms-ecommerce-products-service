@@ -1,16 +1,25 @@
 import "reflect-metadata";
 
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from "typeorm";
+import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
 
-@Entity({ name: "categories" })
+@Entity({ name: "categories",  })
 export class Categories {
   @PrimaryGeneratedColumn("uuid", { name: "category_id" })
   categoryId!: string;
 
   
-  @Column({ name:"category_name", nullable: true })
+  @Column({ name:"category_name", nullable: true, unique: true })
   categoryName?: string;
 
-  @OneToMany(() => Categories, (category) => category.categoryId)
+  @ManyToOne(() => Categories, { nullable: true, onDelete: "CASCADE" })
+  @JoinColumn({ name: "parent_category_id" })
+  parentCategory?: Categories;
+
+  @Column({ name: "parent_category_id", nullable: true })
+  parentCategoryId?: string;
+
+  @OneToMany(() => Categories, (category: Categories) => category.parentCategory, {
+    cascade: ["remove"]
+  })
   subCategories?: Categories[];
 }

@@ -7,6 +7,7 @@ import { config, corsOptions } from "@config";
 import { AppDataSource } from "@data-source";
 import { errorMiddleware, serverErrorMiddleware } from "@middlewares";
 import { main as initMicroservices } from "@plugins";
+import { categoryRoute } from "@routes";
 
 const app = express();
 const PORT = config.port;
@@ -17,7 +18,10 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(cors(corsOptions));
 
-app.use(errorMiddleware as express.ErrorRequestHandler);
+app.use("", categoryRoute);
+
+app.use(errorMiddleware);
+app.use(serverErrorMiddleware);
 
 async function startServer() {
   try {
@@ -33,7 +37,5 @@ async function startServer() {
     process.exit(1);
   }
 }
-
-app.use(serverErrorMiddleware);
 
 startServer();

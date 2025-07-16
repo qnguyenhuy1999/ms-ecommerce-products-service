@@ -1,25 +1,38 @@
-import "reflect-metadata";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from "typeorm";
+import { Products } from "./Products.entity";
 
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-
-@Entity({ name: "categories",  })
+@Entity("categories")
 export class Categories {
   @PrimaryGeneratedColumn("uuid", { name: "category_id" })
   categoryId!: string;
 
-  
-  @Column({ name:"category_name", nullable: true, unique: true })
+  @Column({ name: "category_name", nullable: true, unique: true })
   categoryName?: string;
 
-  @ManyToOne(() => Categories, { nullable: true, onDelete: "CASCADE" })
-  @JoinColumn({ name: "parent_category_id" })
-  parentCategory?: Categories;
-
-  @Column({ name: "parent_category_id", nullable: true })
+  @Column({ name: "parent_category_id", type: "uuid", nullable: true })
   parentCategoryId?: string;
 
-  @OneToMany(() => Categories, (category: Categories) => category.parentCategory, {
-    cascade: ["remove"]
+  @OneToMany(() => Categories, (category) => category.parentCategoryId, {
+    cascade: true,
   })
   subCategories?: Categories[];
+
+  @OneToMany(() => Products, (prod) => prod.category, {
+    cascade: true,
+    onDelete: "CASCADE",
+  })
+  products?: Products[];
+
+  @CreateDateColumn({ name: "created_at" })
+  createdAt?: Date;
+
+  @UpdateDateColumn({ name: "updated_at" })
+  updatedAt?: Date;
 }

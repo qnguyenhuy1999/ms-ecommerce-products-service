@@ -1,10 +1,10 @@
 import express, { Request, Response } from "express";
 
-import { CATEGORY_URL } from "@constants/routes";
+import { CATEGORY_URL } from "@constants";
 import { categoryController } from "@controllers";
 import { validateRequest } from "@middlewares";
 import { ICategory, IResponseService } from "@models";
-import { createCategorySchema } from "@validations/category";
+import { createCategorySchema } from "@validations";
 
 const router = express.Router();
 

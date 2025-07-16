@@ -2,7 +2,7 @@ import "reflect-metadata";
 import { DataSource } from "typeorm";
 
 import { config } from "@config";
-import { Categories } from "@entities";
+import { Categories, Deals, Products, SKUImages, SKUs } from "@entities";
 
 const AppDataSource = new DataSource({
   type: "postgres",
@@ -14,7 +14,7 @@ const AppDataSource = new DataSource({
 
   synchronize: config.env === "development",
   logging: config.env === "development",
-  entities: [Categories],
+  entities: [Categories, Products, SKUs, SKUImages, Deals],
   migrations: ["src/migrations/*.ts"],
   subscribers: [],
 });

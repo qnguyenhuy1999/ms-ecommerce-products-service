@@ -1,44 +1,47 @@
-import { EntityTarget, FindOptionsWhere, ObjectLiteral, Repository } from "typeorm";
+import { PrismaClient } from "@prisma/client";
 
-import { AppDataSource } from "@data-source";
+const prisma = new PrismaClient();
 
-export default class BaseRepositoryAction<T extends ObjectLiteral> {
-  protected repository: Repository<T>;
+type DelegateWithCrud = {
+  findMany: (...args: any[]) => any;
+  findUnique: (...args: any[]) => any;
+  create: (...args: any[]) => any;
+  update: (...args: any[]) => any;
+  upsert: (...args: any[]) => any;
+  delete: (...args: any[]) => any;
+  count: (...args: any[]) => any;
+};
 
-  constructor(entity: EntityTarget<T>) {
-    this.repository = AppDataSource.getRepository(entity);
-  }
-
-  async findAll(): Promise<T[]> {
-    return this.repository.find();
-  }
-
-  async findById(condition: FindOptionsWhere<T> | FindOptionsWhere<T>[]): Promise<T | null> {
-    return this.repository.findOneBy(condition);
-  }
-
-  async findByCondition(condition: Partial<T>): Promise<T[]> {
-    return this.repository.find({ where: condition });
-  }
-
-  async create(data: import("typeorm").DeepPartial<T>): Promise<T> {
-    const entity = this.repository.create(data);
-    return await this.repository.save(entity);
-  }
-
-  async update(condition: FindOptionsWhere<T> | FindOptionsWhere<T>[], data: Partial<T>): Promise<T | null> {
-    const entity = await this.findById(condition);
-    if (!entity) return null;
-    Object.assign(entity, data);
-    return this.repository.save(entity);
-  }
-
-  async delete(condition: FindOptionsWhere<T> | FindOptionsWhere<T>[]): Promise<boolean> {
-    const result = await this.repository.delete(condition);
-    return result.affected !== 0;
-  }
-
-  async findWithPagination(skip: number, take: number): Promise<T[]> {
-    return this.repository.find({ skip, take });
-  }
+function prismaService<TDelegate extends DelegateWithCrud>(model: TDelegate) {
+  return {
+    getMany: async (args?: Parameters<TDelegate["findMany"]>[0]) => await model.findMany(args),
+    getOne: async (args: Parameters<TDelegate["findUnique"]>[0]) => await model.findUnique(args),
+    create: async (args: Parameters<TDelegate["create"]>[0]) => await model.create(args),
+    update: async (args: Parameters<TDelegate["update"]>[0]) => await model.update(args),
+    upsert: async (args: Parameters<TDelegate["upsert"]>[0]) => await model.upsert(args),
+    delete: async (args: Parameters<TDelegate["delete"]>[0]) => await model.delete(args),
+    paginate: async ({
+      skip = 0,
+      take = 10,
+      where = {},
+      orderBy = {},
+      select,
+    }: {
+      skip?: number;
+      take?: number;
+      where?: any;
+      orderBy?: any;
+      select?: any;
+    }) => {
+      const [data, total] = await Promise.all([model.findMany({ skip, take, where, orderBy, select }), model.count({ where })]);
+      return {
+        data,
+        total,
+        page: Math.floor(skip / take) + 1,
+        pageCount: Math.ceil(total / take),
+      };
+    },
+  };
 }
+
+export { prisma, prismaService };

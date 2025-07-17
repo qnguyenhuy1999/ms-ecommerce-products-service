@@ -1,2 +1,2 @@
-export { default as BaseRepositoryAction } from "./base-action";
+export * from "./base-action";
 export * from "./repositories";

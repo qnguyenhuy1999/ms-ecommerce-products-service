@@ -1,22 +1,24 @@
 import { IDeal } from "./deal";
+import { IInventory } from "./inventory";
 import { IProduct } from "./product";
 
+import { Decimal } from "@prisma/client/runtime/library";
+
 interface ISKUImage {
-  image_id: number;
-  image_url: string;
-  is_primary: boolean;
+  imageId: string;
+  imageUrl: string;
+  isPrimary: boolean;
   sku: ISKU;
 }
 
 interface ISKU {
-  sku_id: number;
-  sku_code: string;
-  variant_name: string;
-  price: number;
-  inventory_qty: number;
-  product: IProduct;
-  images: ISKUImage[];
-  deals: IDeal[];
+  skuId: string;
+  skuCode: string;
+  price: Decimal;
+  inventory?: IInventory[];
+  product?: IProduct;
+  images?: ISKUImage[];
+  deals?: IDeal[];
 }
 
 export { ISKU, ISKUImage };

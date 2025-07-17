@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DB_URL")
+}
+
+model Categories {
+  categoryId       String       @id @default(uuid()) @map("category_id")
+  name             String?      @unique @map("category_name")
+  parentCategoryId String?      @map("parent_category_id")
+  Categories       Categories[] @relation("CategoryToSubCategories")
+  subCategories    Categories[] @relation("CategoryToSubCategories")
+  products         Products[]
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+}
+
+model Products {
+  productId   String     @id @default(uuid()) @map("product_id")
+  name        String     @unique
+  description String?
+  categoryId  String     @map("category_id")
+  category    Categories @relation(fields: [categoryId], references: [categoryId])
+  skus        SKUs[]
+  createdAt   DateTime   @default(now()) @map("created_at")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+}
+
+model SKUs {
+  skuId     String        @id @default(uuid()) @map("sku_id")
+  skuCode   String        @unique @map("sku_code")
+  name      String        @unique
+  price     Decimal       @db.Decimal(10, 2)
+  productId String        @map("product_id")
+  product   Products      @relation(fields: [productId], references: [productId])
+  inventory Inventories[]
+  images    SKUImages[]
+  deals     Deals[]
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+}
+
+model Inventories {
+  inventoryId String   @id @default(uuid()) @map("inventory_id")
+  skuId       String   @map("skuId")
+  sku         SKUs     @relation(fields: [skuId], references: [skuId])
+  quantity    Int      @default(0)
+  reserved    Int      @default(0)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+}
+
+model SKUImages {
+  imageId   String   @id @default(uuid())
+  imageUrl  String
+  isPrimary Boolean  @default(false)
+  skuId     String   @map("skuId")
+  sku       SKUs     @relation(fields: [skuId], references: [skuId])
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+model Deals {
+  dealId      String   @id @default(uuid())
+  title       String
+  type        String
+  value       Decimal  @db.Decimal(10, 2)
+  description String?
+  skuId       String   @map("skuId")
+  sku         SKUs     @relation(fields: [skuId], references: [skuId])
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+}

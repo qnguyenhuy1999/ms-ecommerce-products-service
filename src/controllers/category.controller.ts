@@ -21,10 +21,16 @@ const createCategory = async (req: Request, res: Response<IResponseService<ICate
   res.status(data.status).json(data);
 };
 
+const updateCategory = async (req: Request, res: Response<IResponseService<ICategory | null>>) => {
+  const data = await categoryService.updateCategory(req);
+
+  res.status(data.status).json(data);
+};
+
 const deleteCategory = async (req: Request, res: Response<IResponseService<null>>) => {
   const data = await categoryService.deleteCategory(req);
 
   res.status(data.status).json(data);
 };
 
-export { createCategory, deleteCategory, getCategories, getCategoryDetail };
+export { createCategory, deleteCategory, getCategories, getCategoryDetail, updateCategory };

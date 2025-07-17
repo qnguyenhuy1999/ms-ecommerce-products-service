@@ -1,23 +1,19 @@
 import { Request } from "express";
 
-import { ERROR_RESPONSE_MESSAGE } from "@constants";
-import { AppDataSource } from "@data-source";
-import { CategoriesRepository } from "@db-action";
-import { Categories } from "@entities";
+import { ERROR_RESPONSE_MESSAGE, SUCCESS_RESPONSE_MESSAGE, categorySafeFields } from "@constants";
+import { categoriesRepository } from "@db-action";
 import { EHttpStatusCode } from "@enums";
-import { ICategory, ICategoryCreateRequest, IResponseService } from "@models";
+import { ICategory, ICategoryCreateRequest, ICategoryUpdateRequest, IResponseService } from "@models";
 
 const getCategories = async (): Promise<IResponseService<ICategory[]>> => {
-  const categoryRepository = AppDataSource.getRepository(Categories);
-  const categories = await categoryRepository
-    .createQueryBuilder("category")
-    .leftJoinAndSelect("category.subCategories", "subCategories")
-    .getRawMany();
+  const categories = await categoriesRepository.getMany({
+    select: categorySafeFields,
+  });
 
   return {
     status: EHttpStatusCode.OK,
     data: categories,
-    message: "",
+    message: SUCCESS_RESPONSE_MESSAGE.dataFetchSuccess,
   };
 };
 
@@ -33,27 +29,23 @@ const getCategoryDetail = async (req: Request): Promise<IResponseService<ICatego
     };
   }
 
-  const categoryRepository = AppDataSource.getRepository(Categories);
-  const categoryWithSub = await categoryRepository
-    .createQueryBuilder("category")
-    .leftJoinAndSelect("category.subCategories", "subCategories")
-    .where("category.categoryId = :id", { id })
-    .getOne();
+  const categoryWithSub = await categoriesRepository.getOne({
+    where: { categoryId: id },
+    select: categorySafeFields,
+  });
 
   return {
     status: EHttpStatusCode.OK,
     data: categoryWithSub || null,
-    message: "",
+    message: SUCCESS_RESPONSE_MESSAGE.dataFetchSuccess,
   };
 };
 
 const createCategory = async (req: Request): Promise<IResponseService<ICategory | null>> => {
-  const { categoryName, parentCategoryId } = req.body as ICategoryCreateRequest;
+  const { name, parentCategoryId } = req.body as ICategoryCreateRequest;
 
-  const categoryRepository = CategoriesRepository.getInstance();
-
-  const existingCategory = await categoryRepository.findByCondition({ categoryName });
-  if (existingCategory && existingCategory.length > 0) {
+  const existingCategory = await categoriesRepository.getOne({ where: { name } });
+  if (existingCategory) {
     return {
       status: EHttpStatusCode.BadRequest,
       data: null,
@@ -61,15 +53,53 @@ const createCategory = async (req: Request): Promise<IResponseService<ICategory 
     };
   }
 
-  const category = await categoryRepository.create({
-    categoryName,
-    parentCategoryId,
+  const category = await categoriesRepository.create({
+    data: {
+      name,
+      parentCategoryId,
+    },
   });
 
   return {
     status: EHttpStatusCode.OK,
     data: category,
-    message: "",
+    message: SUCCESS_RESPONSE_MESSAGE.createSuccess,
+  };
+};
+
+const updateCategory = async (req: Request): Promise<IResponseService<ICategory | null>> => {
+  const { categoryId, name, parentCategoryId } = req.body as ICategoryUpdateRequest;
+
+  const existingCategory = await categoriesRepository.getOne({
+    where: {
+      name,
+      NOT: {
+        categoryId,
+      },
+    },
+  });
+  if (existingCategory) {
+    return {
+      status: EHttpStatusCode.BadRequest,
+      data: null,
+      message: ERROR_RESPONSE_MESSAGE.duplicateRecord,
+    };
+  }
+
+  const category = await categoriesRepository.update({
+    where: {
+      categoryId,
+    },
+    data: {
+      name,
+      parentCategoryId,
+    },
+  });
+
+  return {
+    status: EHttpStatusCode.OK,
+    data: category,
+    message: SUCCESS_RESPONSE_MESSAGE.updateSuccess,
   };
 };
 
@@ -85,8 +115,7 @@ const deleteCategory = async (req: Request): Promise<IResponseService<null>> => 
     };
   }
 
-  const categoryRepository = CategoriesRepository.getInstance();
-  const result = await categoryRepository.delete({ categoryId: id });
+  const result = await categoriesRepository.delete({ where: { categoryId: id } });
 
   if (!result) {
     return {
@@ -99,8 +128,8 @@ const deleteCategory = async (req: Request): Promise<IResponseService<null>> => 
   return {
     status: EHttpStatusCode.NoContent,
     data: null,
-    message: "",
+    message: SUCCESS_RESPONSE_MESSAGE.deleteSuccess,
   };
 };
 
-export { createCategory, deleteCategory, getCategories, getCategoryDetail };
+export { createCategory, deleteCategory, getCategories, getCategoryDetail, updateCategory };

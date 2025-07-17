@@ -1,12 +1,18 @@
 interface ICategory {
-  categoryId?: string;
-  categoryName?: string;
-  parentCategoryId?: string;
+  categoryId: string;
+  name?: string | null;
+  parentCategoryId?: string | null;
 }
 
 interface ICategoryCreateRequest {
-  categoryName: string;
+  name: string;
   parentCategoryId?: string;
 }
 
-export { ICategory, ICategoryCreateRequest };
+interface ICategoryUpdateRequest {
+  categoryId: string;
+  name?: string;
+  parentCategoryId?: string;
+}
+
+export { ICategory, ICategoryCreateRequest, ICategoryUpdateRequest };

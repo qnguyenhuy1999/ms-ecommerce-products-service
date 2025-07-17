@@ -4,7 +4,7 @@ import { CATEGORY_URL } from "@constants";
 import { categoryController } from "@controllers";
 import { validateRequest } from "@middlewares";
 import { ICategory, IResponseService } from "@models";
-import { createCategorySchema } from "@validations";
+import { createCategorySchema, updateCategorySchema } from "@validations";
 
 const router = express.Router();
 
@@ -18,6 +18,10 @@ router.delete(CATEGORY_URL.DELETE_CATEGORY, (req: Request, res: Response<IRespon
 
 router.post(CATEGORY_URL.CATEGORY, validateRequest(createCategorySchema), (req: Request, res: Response<IResponseService<ICategory | null>>) => {
   categoryController.createCategory(req, res);
+});
+
+router.put(CATEGORY_URL.CATEGORY_DETAIL, validateRequest(updateCategorySchema), (req: Request, res: Response<IResponseService<ICategory | null>>) => {
+  categoryController.updateCategory(req, res);
 });
 
 router.get(CATEGORY_URL.CATEGORY_DETAIL, (req: Request, res: Response<IResponseService<ICategory | null>>) => {

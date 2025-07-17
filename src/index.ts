@@ -4,10 +4,9 @@ import dotenv from "dotenv";
 import express from "express";
 
 import { config, corsOptions } from "@config";
-import { AppDataSource } from "@data-source";
 import { errorMiddleware, serverErrorMiddleware } from "@middlewares";
-import { main as initMicroservices } from "@plugins";
-import { categoryRoute } from "@routes";
+// import { main as initMicroservices } from "@plugins";
+import { categoryRoute, productRoute } from "@routes";
 
 const app = express();
 const PORT = config.port;
@@ -19,18 +18,17 @@ app.use(cookieParser());
 app.use(cors(corsOptions));
 
 app.use("", categoryRoute);
+app.use("", productRoute);
 
 app.use(errorMiddleware);
 app.use(serverErrorMiddleware);
 
-async function startServer() {
+function startServer() {
   try {
-    await AppDataSource.initialize();
-
-    await initMicroservices();
+    // await initMicroservices();
 
     app.listen(PORT, () => {
-      console.log("🚀 Users Service is running on http://localhost:" + PORT);
+      console.log("🚀 Products Service is running on http://localhost:" + PORT);
     });
   } catch (error) {
     console.error("Failed to start server:", error);

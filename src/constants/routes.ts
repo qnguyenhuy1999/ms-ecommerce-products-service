@@ -5,9 +5,27 @@ const CATEGORY_URL = {
 };
 
 const PRODUCT_URL = {
-  PRODUCT: "/products",
-  PRODUCT_DETAIL: "/products/:id",
-  DELETE_PRODUCT: "/products/:id/delete",
+  PRODUCT: "/",
+  PRODUCT_DETAIL: "/:id",
+  DELETE_PRODUCT: "/:id/delete",
 };
 
-export { CATEGORY_URL, PRODUCT_URL };
+const SKU_URL = {
+  SKU: "/skus",
+  SKU_DETAIL: "/skus/:id",
+  DELETE_SKU: "/skus/:id/delete",
+};
+
+const INVENTORY_URL = {
+  INVENTORY: "/",
+  INVENTORY_DETAIL: "/:id",
+  DELETE_INVENTORY: "/:id/delete",
+};
+
+const DEAL_URL = {
+  DEAL: "/",
+  DEAL_DETAIL: "/:id",
+  DELETE_DEAL: "/:id/delete",
+};
+
+export { CATEGORY_URL, DEAL_URL, INVENTORY_URL, PRODUCT_URL, SKU_URL };

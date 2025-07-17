@@ -6,6 +6,7 @@ const ERROR_RESPONSE_MESSAGE = {
 };
 
 const SUCCESS_RESPONSE_MESSAGE = {
+  dataFetchSuccess: "Data fetched successfully",
   createSuccess: "Create record successfully",
   updateSuccess: "Update record successfully",
   deleteSuccess: "Delete record successfully",

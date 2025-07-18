@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ERROR_RESPONSE_MESSAGE } from "@constants";
+
 const createCategorySchema = z.object({
   body: z.object({
     name: z.string().min(2).max(100),
@@ -15,4 +17,10 @@ const updateCategorySchema = z.object({
   }),
 });
 
-export { createCategorySchema, updateCategorySchema };
+const categoryDetailSchema = z.object({
+  params: z.object({
+    id: z.string().nonempty(ERROR_RESPONSE_MESSAGE.recordNotFound),
+  }),
+});
+
+export { categoryDetailSchema, createCategorySchema, updateCategorySchema };

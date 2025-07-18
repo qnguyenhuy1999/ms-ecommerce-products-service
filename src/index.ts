@@ -5,8 +5,8 @@ import express from "express";
 
 import { config, corsOptions } from "@config";
 import { errorMiddleware, serverErrorMiddleware } from "@middlewares";
-// import { main as initMicroservices } from "@plugins";
-import { categoryRoute, productRoute } from "@routes";
+import { main as initMicroservices } from "@plugins";
+import { categoryRoute, dealRoute, inventoryRoute, productRoute, skuRoute } from "@routes";
 
 const app = express();
 const PORT = config.port;
@@ -17,15 +17,18 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(cors(corsOptions));
 
-app.use("", categoryRoute);
+app.use("/category", categoryRoute);
+app.use("/sku", skuRoute);
+app.use("/deal", dealRoute);
+app.use("/inventory", inventoryRoute);
 app.use("", productRoute);
 
 app.use(errorMiddleware);
 app.use(serverErrorMiddleware);
 
-function startServer() {
+async function startServer() {
   try {
-    // await initMicroservices();
+    await initMicroservices();
 
     app.listen(PORT, () => {
       console.log("🚀 Products Service is running on http://localhost:" + PORT);

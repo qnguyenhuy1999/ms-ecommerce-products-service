@@ -12,7 +12,7 @@ cloudinary.config({
 const storage = new CloudinaryStorage({
   cloudinary,
   params: (req, file) => ({
-    folder: "uploads",
+    folder: "products",
     allowed_formats: ["jpg", "png", "jpeg", "gif"],
     public_id: file.originalname.split(".")[0],
   }),

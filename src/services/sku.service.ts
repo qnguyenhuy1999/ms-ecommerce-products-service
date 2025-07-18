@@ -1,7 +1,7 @@
 import { Request } from "express";
 
 import { ERROR_RESPONSE_MESSAGE, SUCCESS_RESPONSE_MESSAGE } from "@constants";
-import { skusRepository } from "@db-action";
+import { skuImagesRepository, skusRepository } from "@db-action";
 import { EHttpStatusCode } from "@enums";
 import { IResponseService, ISKU } from "@models";
 
@@ -16,13 +16,6 @@ const getSKUs = async (): Promise<IResponseService<ISKU[]>> => {
 
 const getSKUDetail = async (req: Request): Promise<IResponseService<ISKU | null>> => {
   const id = req.params?.id;
-  if (!id) {
-    return {
-      status: EHttpStatusCode.NotFound,
-      data: null,
-      message: ERROR_RESPONSE_MESSAGE.recordNotFound,
-    };
-  }
 
   const sku = await skusRepository.getOne({ where: { skuId: id } });
   return {
@@ -33,7 +26,8 @@ const getSKUDetail = async (req: Request): Promise<IResponseService<ISKU | null>
 };
 
 const createSKU = async (req: Request): Promise<IResponseService<ISKU | null>> => {
-  const { name, skuCode, price, productId } = req.body;
+  const { name, skuCode, price, productId, primaryIndex } = JSON.parse(req.body as string);
+  const images = req.files as Express.Multer.File[];
 
   const existing = await skusRepository.getOne({ where: { name } });
   if (existing) {
@@ -44,8 +38,6 @@ const createSKU = async (req: Request): Promise<IResponseService<ISKU | null>> =
     };
   }
 
-  // TODO: Upload image to cloudinary
-
   const sku = await skusRepository.create({
     data: {
       name,
@@ -55,6 +47,16 @@ const createSKU = async (req: Request): Promise<IResponseService<ISKU | null>> =
     },
   });
 
+  if (images.length > 0) {
+    await skuImagesRepository.createMany({
+      data: images?.map((image, index) => ({
+        skuId: sku.skuId,
+        imageUrl: image.path,
+        isPrimary: index === primaryIndex,
+      })),
+    });
+  }
+
   return {
     status: EHttpStatusCode.Created,
     data: sku,
@@ -63,7 +65,8 @@ const createSKU = async (req: Request): Promise<IResponseService<ISKU | null>> =
 };
 
 const updateSKU = async (req: Request): Promise<IResponseService<ISKU | null>> => {
-  const { skuId, name, skuCode, price, productId } = req.body;
+  const { skuId, name, skuCode, price, productId, deleteImageIds, primaryIndex } = JSON.parse(req.body as string);
+  const images = req.files as Express.Multer.File[];
 
   const existing = await skusRepository.getOne({ where: { name, NOT: { skuId } } });
   if (existing) {
@@ -86,6 +89,33 @@ const updateSKU = async (req: Request): Promise<IResponseService<ISKU | null>> =
     },
   });
 
+  const promises: Promise<any>[] = [];
+
+  if (deleteImageIds.length > 0) {
+    promises.push(
+      skuImagesRepository.deleteMany({
+        where: {
+          imageId: { in: deleteImageIds },
+          skuId,
+        },
+      })
+    );
+  }
+
+  if (images.length > 0) {
+    promises.push(
+      skuImagesRepository.createMany({
+        data: images?.map((image, index) => ({
+          skuId: sku.skuId,
+          imageUrl: image.path,
+          isPrimary: index === primaryIndex,
+        })),
+      })
+    );
+  }
+
+  await Promise.all(promises);
+
   return {
     status: EHttpStatusCode.Created,
     data: sku,
@@ -95,13 +125,6 @@ const updateSKU = async (req: Request): Promise<IResponseService<ISKU | null>> =
 
 const deleteSKU = async (req: Request): Promise<IResponseService<null>> => {
   const id = req.params?.id;
-  if (!id) {
-    return {
-      status: EHttpStatusCode.NotFound,
-      data: null,
-      message: ERROR_RESPONSE_MESSAGE.recordNotFound,
-    };
-  }
 
   const deleted = await skusRepository.delete({ where: { skuId: id } });
   if (!deleted) {

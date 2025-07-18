@@ -1,7 +1,6 @@
 import { Request } from "express";
 
-import { ERROR_RESPONSE_MESSAGE, SUCCESS_RESPONSE_MESSAGE } from "@constants";
-import { productSafeFields } from "@constants/products";
+import { ERROR_RESPONSE_MESSAGE, SUCCESS_RESPONSE_MESSAGE, productSafeFields } from "@constants";
 import { productsRepository } from "@db-action";
 import { EHttpStatusCode } from "@enums";
 import { IProduct, IResponseService } from "@models";
@@ -17,13 +16,6 @@ const getProducts = async (): Promise<IResponseService<IProduct[]>> => {
 
 const getProductDetail = async (req: Request): Promise<IResponseService<IProduct | null>> => {
   const id = req.params?.id;
-  if (!id) {
-    return {
-      status: EHttpStatusCode.NotFound,
-      data: null,
-      message: ERROR_RESPONSE_MESSAGE.recordNotFound,
-    };
-  }
 
   const product = await productsRepository.getOne({ where: { productId: id }, select: productSafeFields });
   return {
@@ -92,13 +84,6 @@ const updateProduct = async (req: Request): Promise<IResponseService<IProduct | 
 
 const deleteProduct = async (req: Request): Promise<IResponseService<null>> => {
   const id = req.params?.id;
-  if (!id) {
-    return {
-      status: EHttpStatusCode.NotFound,
-      data: null,
-      message: ERROR_RESPONSE_MESSAGE.recordNotFound,
-    };
-  }
 
   const deleted = await productsRepository.delete({ where: { productId: id } });
   if (!deleted) {
@@ -116,4 +101,4 @@ const deleteProduct = async (req: Request): Promise<IResponseService<null>> => {
   };
 };
 
-export { createProduct, deleteProduct, updateProduct, getProductDetail, getProducts };
+export { createProduct, deleteProduct, getProductDetail, getProducts, updateProduct };

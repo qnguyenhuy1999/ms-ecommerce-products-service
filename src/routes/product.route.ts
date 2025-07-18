@@ -4,7 +4,7 @@ import { PRODUCT_URL } from "@constants";
 import { productController } from "@controllers";
 import { validateRequest } from "@middlewares";
 import { IProduct, IResponseService } from "@models";
-import { createProductSchema, updateProductSchema } from "@validations";
+import { createProductSchema, productDetailSchema, updateProductSchema } from "@validations";
 
 const router = express.Router();
 
@@ -12,7 +12,7 @@ router.get(PRODUCT_URL.PRODUCT, (req: Request, res: Response<IResponseService<IP
   productController.getProducts(req, res);
 });
 
-router.delete(PRODUCT_URL.DELETE_PRODUCT, (req: Request, res: Response<IResponseService<null>>) => {
+router.delete(PRODUCT_URL.DELETE_PRODUCT, validateRequest(productDetailSchema), (req: Request, res: Response<IResponseService<null>>) => {
   productController.deleteProduct(req, res);
 });
 
@@ -24,7 +24,7 @@ router.put(PRODUCT_URL.PRODUCT_DETAIL, validateRequest(updateProductSchema), (re
   productController.updateProduct(req, res);
 });
 
-router.get(PRODUCT_URL.PRODUCT_DETAIL, (req: Request, res: Response<IResponseService<IProduct | null>>) => {
+router.get(PRODUCT_URL.PRODUCT_DETAIL, validateRequest(productDetailSchema), (req: Request, res: Response<IResponseService<IProduct | null>>) => {
   productController.getProductDetail(req, res);
 });
 

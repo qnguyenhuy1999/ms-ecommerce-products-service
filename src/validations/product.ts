@@ -1,11 +1,14 @@
 import { z } from "zod";
 
+import { ERROR_RESPONSE_MESSAGE } from "@constants";
+
 const createSKUSchema = z.object({
   body: z.object({
     name: z.string().min(2).max(100),
     price: z.number().min(0),
     inventory_qty: z.number().int().min(0),
-    image: z.instanceof(File).optional(),
+    primaryIndex: z.number().int().min(0),
+    images: z.instanceof(File).array().optional(),
   }),
 });
 
@@ -15,7 +18,8 @@ const updateSKUSchema = z.object({
     name: z.string().min(2).max(100),
     price: z.number().min(0),
     inventory_qty: z.number().int().min(0),
-    image: z.instanceof(File).optional(),
+    primaryIndex: z.number().int().min(0),
+    images: z.instanceof(File).array().optional(),
   }),
 });
 
@@ -38,4 +42,16 @@ const updateProductSchema = z.object({
   }),
 });
 
-export { createProductSchema, createSKUSchema, updateProductSchema, updateSKUSchema };
+const productDetailSchema = z.object({
+  params: z.object({
+    id: z.string().nonempty(ERROR_RESPONSE_MESSAGE.recordNotFound),
+  }),
+});
+
+const skuDetailSchema = z.object({
+  params: z.object({
+    id: z.string().nonempty(ERROR_RESPONSE_MESSAGE.recordNotFound),
+  }),
+});
+
+export { createProductSchema, createSKUSchema, productDetailSchema, skuDetailSchema, updateProductSchema, updateSKUSchema };

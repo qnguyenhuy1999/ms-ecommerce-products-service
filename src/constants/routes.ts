@@ -11,19 +11,19 @@ const PRODUCT_URL = {
 };
 
 const SKU_URL = {
-  SKU: "/skus",
-  SKU_DETAIL: "/skus/:id",
-  DELETE_SKU: "/skus/:id/delete",
+  SKU: "",
+  SKU_DETAIL: "/:id",
+  DELETE_SKU: "/:id/delete",
 };
 
 const INVENTORY_URL = {
-  INVENTORY: "/",
+  INVENTORY: "",
   INVENTORY_DETAIL: "/:id",
   DELETE_INVENTORY: "/:id/delete",
 };
 
 const DEAL_URL = {
-  DEAL: "/",
+  DEAL: "",
   DEAL_DETAIL: "/:id",
   DELETE_DEAL: "/:id/delete",
 };

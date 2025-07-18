@@ -21,14 +21,6 @@ const getCategoryDetail = async (req: Request): Promise<IResponseService<ICatego
   const params = req.params;
   const id = params?.id;
 
-  if (!id) {
-    return {
-      status: EHttpStatusCode.NotFound,
-      data: null,
-      message: ERROR_RESPONSE_MESSAGE.recordNotFound,
-    };
-  }
-
   const categoryWithSub = await categoriesRepository.getOne({
     where: { categoryId: id },
     select: categorySafeFields,
@@ -106,14 +98,6 @@ const updateCategory = async (req: Request): Promise<IResponseService<ICategory 
 const deleteCategory = async (req: Request): Promise<IResponseService<null>> => {
   const params = req.params;
   const id = params?.id;
-
-  if (!id) {
-    return {
-      status: EHttpStatusCode.NotFound,
-      data: null,
-      message: ERROR_RESPONSE_MESSAGE.recordNotFound,
-    };
-  }
 
   const result = await categoriesRepository.delete({ where: { categoryId: id } });
 

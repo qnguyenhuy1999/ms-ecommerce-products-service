@@ -28,8 +28,6 @@
       "@enums": ["enums"],
       "@middlewares/*": ["middlewares/*"],
       "@middlewares": ["middlewares"],
-      "@migrations/*": ["migrations/*"],
-      "@migrations": ["migrations"],
       "@models/*": ["models/*"],
       "@models": ["models"],
       "@plugins/*": ["plugins/*"],

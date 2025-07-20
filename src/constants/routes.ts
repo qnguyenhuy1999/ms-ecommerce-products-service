@@ -1,7 +1,7 @@
 const CATEGORY_URL = {
-  CATEGORY: "/categories",
-  CATEGORY_DETAIL: "/categories/:id",
-  DELETE_CATEGORY: "/categories/:id/delete",
+  CATEGORY: "",
+  CATEGORY_DETAIL: "/:id",
+  DELETE_CATEGORY: "/:id/delete",
 };
 
 const PRODUCT_URL = {
